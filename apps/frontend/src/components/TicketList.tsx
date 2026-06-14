@@ -1,18 +1,20 @@
 import React from "react";
 import type { TicketDto } from "@crq/shared";
 
-export function TicketList({ tickets, onReserve }: {
-  tickets: TicketDto[]; onReserve: (id: string) => void;
-}) {
-  if (!tickets.length) return <p>No available tickets in your locale right now.</p>;
+export function TicketList({ tickets, onReserve }: { tickets: TicketDto[]; onReserve: (id: string) => void }) {
+  if (!tickets.length) return <div className="empty">No available tickets in your locale right now.</div>;
   return (
-    <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 8 }}>
+    <div className="grid">
       {tickets.map((t) => (
-        <li key={t.id} style={{ border: "1px solid #ccc", padding: 12, borderRadius: 8 }}>
-          <strong>{t.title}</strong><p>{t.body}</p>
-          <button onClick={() => onReserve(t.id)}>Reserve</button>
-        </li>
+        <div className="card" key={t.id}>
+          <h3>{t.title}</h3>
+          <p>{t.body}</p>
+          <div className="row">
+            <span className="badge">{t.locale.replace("_", " ")}</span>
+            <button className="btn" onClick={() => onReserve(t.id)}>Reserve</button>
+          </div>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { ApiEnvelope, TicketDto, LoginResponse, Locale, ReservationDto } from "@crq/shared";
+import type { ApiEnvelope, TicketDto, LoginResponse, Locale, ReservationDto, ReservationWithTicketDto } from "@crq/shared";
 
 async function unwrap<T>(res: Response): Promise<T> {
   const body = (await res.json()) as ApiEnvelope<T>;
@@ -22,5 +22,8 @@ export const api = {
   },
   async confirm(token: string, id: string) {
     return unwrap<ReservationDto>(await fetch(`/tickets/${id}/confirm`, { method: "POST", headers: { authorization: `Bearer ${token}` } }));
+  },
+  async myReservations(token: string) {
+    return unwrap<ReservationWithTicketDto[]>(await fetch("/reservations", { headers: { authorization: `Bearer ${token}` } }));
   },
 };
