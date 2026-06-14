@@ -1,6 +1,6 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { and, eq, sql } from "drizzle-orm";
-import type { Locale, ReservationStatus } from "@crq/shared";
+import type { Locale, ReservationStatus, ReservationDto } from "@crq/shared";
 import { DB, Db } from "../database/database.module";
 import { REDIS } from "../redis/redis.module";
 import { EventsService } from "../events/events.service";
@@ -37,7 +37,7 @@ export class ReservationsService {
     });
   }
 
-  async reserve(ticketId: string, reviewer: { id: string; locale: Locale }) {
+  async reserve(ticketId: string, reviewer: { id: string; locale: Locale }): Promise<ReservationDto> {
     const leaseMs = Number(process.env.LEASE_MINUTES ?? 20) * 60_000;
     const now = this.clock?.now() ?? new Date();
     const expiresAt = new Date(now.getTime() + leaseMs);
@@ -66,7 +66,14 @@ export class ReservationsService {
 
     await this.redis.del(`available:${reviewer.locale}`);
     this.events.emit({ type: "ticket.reserved", locale: reviewer.locale, ticket_id: ticketId, at: now.toISOString() });
-    return result;
+    return {
+      id: result.id,
+      ticket_id: result.ticketId,
+      reviewer_id: result.reviewerId,
+      status: result.status,
+      expires_at: result.expiresAt.toISOString(),
+      held_at: result.heldAt.toISOString(),
+    };
   }
 
   async confirm(ticketId: string, reviewer: { id: string; locale: Locale }) {
