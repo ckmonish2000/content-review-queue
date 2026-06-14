@@ -172,6 +172,43 @@ runs. The 30s sweep's only job is keeping the stored `status` column fresh so th
 metrics counts are accurate; it is never load-bearing for correctness or
 availability.
 
+## 6a. SSE Mechanics
+
+SSE is one long-lived HTTP GET (`GET /events?locale=…`) that stays open and
+streams `text/event-stream` frames. The browser's native `EventSource`
+auto-reconnects on drop (the reason we chose SSE over WebSockets — the client
+never pushes).
+
+**Registry:** `EventsService` holds `Map<Locale, Subject<MessageEvent>>` — exactly
+one RxJS Subject per locale (4 total). It does **not** track individual reviewers.
+
+**Connect:** the `@Sse('events')` controller returns the locale's Subject as an
+Observable. NestJS subscribes that HTTP connection to it — RxJS adds it to the
+Subject's internal subscriber list, and each emitted value is auto-written to that
+browser as an SSE frame. Returning the Observable *is* the registration.
+
+**Emit:** after a reserve/confirm/sweep **commits**, the service calls
+`events.emit(locale, type, data)` → `subject.next(...)` → RxJS fans the value to
+every browser subscribed to that locale's Subject. Other locales' Subjects are
+untouched — that is how locale scoping works. Emit happens **after** commit, never
+inside the transaction (a rolled-back tx must not announce a phantom event).
+
+**Disconnect:** browser closes → NestJS unsubscribes → RxJS drops it from the
+list. No manual cleanup.
+
+**Re-sync:** on connect/reconnect the client also does a normal
+`GET /tickets/available`. SSE is the live nudge; REST is the source of truth, so a
+missed event during a disconnect self-heals on the next fetch.
+
+**nginx:** set `X-Accel-Buffering: no` on the SSE response and `proxy_buffering
+off` for that route, else nginx batches frames and kills the live feel.
+
+**Single-instance by design.** The Subject registry lives in one process's memory,
+so a reserve on one replica can't notify SSE clients connected to another replica.
+Correct for this assignment (one backend container). Roadmap: back the fan-out
+with Redis pub/sub — services PUBLISH to a locale channel, every replica SUBSCRIBEs
+and forwards to its local SSE clients.
+
 ## 7. Cross-Cutting
 
 - **Metrics:** counts read from the stored `status` column (active, held,
