@@ -33,6 +33,7 @@ export interface ReservationWithTicketDto {
   status: ReservationStatus;
   expires_at: string;
   held_at: string;
+  confirmed_at?: string;
 }
 
 export interface MetricsDto {

@@ -88,6 +88,21 @@ export class ReservationsService {
     }));
   }
 
+  async listConfirmedForReviewer(reviewerId: string): Promise<ReservationWithTicketDto[]> {
+    const rows = await this.reservationsRepo.findConfirmedByReviewer(reviewerId);
+    return rows.map((r) => ({
+      reservation_id: r.reservationId,
+      ticket_id: r.ticketId,
+      title: r.title,
+      body: r.body,
+      locale: r.locale as any,
+      status: r.status as any,
+      expires_at: new Date(r.expiresAt).toISOString(),
+      held_at: new Date(r.heldAt).toISOString(),
+      confirmed_at: r.confirmedAt ? new Date(r.confirmedAt).toISOString() : undefined,
+    }));
+  }
+
   async confirm(ticketId: string, reviewer: { id: string; locale: Locale }) {
     const now = this.clock?.now() ?? new Date();
     await this.db.transaction(async (tx) => {

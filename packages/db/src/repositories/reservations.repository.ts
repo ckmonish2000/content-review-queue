@@ -57,6 +57,22 @@ export class ReservationsRepository {
     return Array.isArray(res) ? res : res.rows ?? [];
   }
 
+  /** A reviewer's confirmed reservations, joined with ticket title/body. */
+  async findConfirmedByReviewer(reviewerId: string, exec: Executor = this.db): Promise<{
+    reservationId: string; ticketId: string; title: string; body: string;
+    locale: string; status: string; expiresAt: Date; heldAt: Date; confirmedAt: Date | null;
+  }[]> {
+    const res: any = await exec.execute(sql`
+      select r.id as "reservationId", r.ticket_id as "ticketId",
+             t.title, t.body, t.locale, r.status,
+             r.expires_at as "expiresAt", r.held_at as "heldAt", r.confirmed_at as "confirmedAt"
+      from reservations r join tickets t on t.id = r.ticket_id
+      where r.reviewer_id = ${reviewerId}
+        and r.status = 'confirmed'
+      order by r.confirmed_at desc`);
+    return Array.isArray(res) ? res : res.rows ?? [];
+  }
+
   async countByStatus(status: ReservationStatus, exec: Executor = this.db): Promise<number> {
     const [{ c }] = await exec.select({ c: sql<number>`count(*)::int` }).from(reservations).where(eq(reservations.status, status));
     return Number(c);
