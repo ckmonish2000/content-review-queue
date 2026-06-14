@@ -4,6 +4,7 @@ import { DatabaseModule } from "./database/database.module";
 import { RedisModule } from "./redis/redis.module";
 import { AuthModule } from "./auth/auth.module";
 import { EventsModule } from "./events/events.module";
+import { TicketsModule } from "./tickets/tickets.module";
 
-@Module({ imports: [ScheduleModule.forRoot(), DatabaseModule, RedisModule, AuthModule, EventsModule] })
+@Module({ imports: [ScheduleModule.forRoot(), DatabaseModule, RedisModule, AuthModule, EventsModule, TicketsModule] })
 export class AppModule {}
