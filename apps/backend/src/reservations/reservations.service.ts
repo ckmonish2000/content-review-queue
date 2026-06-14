@@ -82,8 +82,9 @@ export class ReservationsService {
       body: r.body,
       locale: r.locale as any,
       status: r.status as any,
-      expires_at: r.expiresAt.toISOString(),
-      held_at: r.heldAt.toISOString(),
+      // raw sql execute can return timestamptz as a string; normalize via Date
+      expires_at: new Date(r.expiresAt).toISOString(),
+      held_at: new Date(r.heldAt).toISOString(),
     }));
   }
 
