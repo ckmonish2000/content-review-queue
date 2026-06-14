@@ -13,7 +13,10 @@ export function buildAvailabilityWhere(locale: Locale, now: Date) {
     eq(tickets.status, "active"),
     sql`not exists (select 1 from ${reservations} r
       where r.ticket_id = ${tickets.id}
-      and r.status = 'held' and r.expires_at > ${now})`,
+      and (
+        (r.status = 'held' and r.expires_at > ${now})
+        or r.status = 'confirmed'
+      ))`,
   );
 }
 
