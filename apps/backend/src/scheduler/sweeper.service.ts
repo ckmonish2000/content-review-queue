@@ -20,6 +20,10 @@ export class SweeperService {
     @Inject(CLOCK) private clock: Clock,
   ) {}
 
+  // NOTE: @Interval() decorators are evaluated at class-load time, before the DI
+  // container exists. ConfigService cannot be injected here, so we read process.env
+  // directly. ConfigModule.forRoot() populates process.env from .env early enough
+  // that this works correctly for both local and Docker deployments.
   @Interval(Number(process.env.SWEEP_INTERVAL_MS ?? 30000))
   async tick() { await this.sweep(); }
 

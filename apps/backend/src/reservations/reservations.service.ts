@@ -1,4 +1,5 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import type { Locale, ReservationDto, ReservationStatus } from "@crq/shared";
 import {
   Db, Executor,
@@ -8,6 +9,7 @@ import { DB } from "../database/database.module";
 import { CacheService } from "@crq/redis";
 import { EventsService } from "../events/events.service";
 import { CLOCK, Clock, ReserveConflict, WrongLocale, TicketNotAvailable, LeaseExpired } from "@crq/common";
+import type { AppConfig } from "../config/configuration";
 
 type Reason = "reserve" | "confirm" | "expired_sweep";
 
@@ -25,6 +27,7 @@ export class ReservationsService {
     private ticketsRepo: TicketsRepository,
     private cache: CacheService,
     private events: EventsService,
+    private config: ConfigService,
     @Inject(CLOCK) private clock?: Clock,
   ) {}
 
@@ -38,7 +41,7 @@ export class ReservationsService {
   }
 
   async reserve(ticketId: string, reviewer: { id: string; locale: Locale }): Promise<ReservationDto> {
-    const leaseMs = Number(process.env.LEASE_MINUTES ?? 20) * 60_000;
+    const leaseMs = this.config.get<AppConfig>("app")!.leaseMinutes * 60_000;
     const now = this.clock?.now() ?? new Date();
     const expiresAt = new Date(now.getTime() + leaseMs);
 

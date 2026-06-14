@@ -1,10 +1,12 @@
 import { Controller, Get, Param, Post, UseGuards, HttpException, HttpStatus } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { JwtGuard } from "../auth/jwt.guard";
 import { CurrentReviewer, ReviewerContext } from "../auth/current-reviewer.decorator";
 import { TicketsService } from "./tickets.service";
 import { ReservationsService } from "../reservations/reservations.service";
 import { success } from "@crq/common";
 import { CacheService } from "@crq/redis";
+import type { AppConfig } from "../config/configuration";
 
 @Controller("tickets")
 @UseGuards(JwtGuard)
@@ -13,6 +15,7 @@ export class TicketsController {
     private tickets: TicketsService,
     private reservations: ReservationsService,
     private cache: CacheService,
+    private config: ConfigService,
   ) {}
 
   @Get("available")
@@ -22,7 +25,7 @@ export class TicketsController {
 
   @Post(":id/reserve")
   async reserve(@Param("id") id: string, @CurrentReviewer() r: ReviewerContext) {
-    const limit = Number(process.env.RATE_LIMIT_RESERVE_PER_MIN ?? 30);
+    const limit = this.config.get<AppConfig>("app")!.rateLimitReservePerMin;
     const allowed = await this.cache.rateLimitAllow(r.reviewerId, limit);
     if (!allowed) throw new HttpException({ code: "RATE_LIMITED", message: "Too many requests" }, HttpStatus.TOO_MANY_REQUESTS);
     return success(await this.reservations.reserve(id, { id: r.id, locale: r.locale }));

@@ -2,6 +2,8 @@ node_modules/
 dist/
 build/
 .env
+.env.local
+apps/backend/.env
 *.log
 .DS_Store
 pnpm-debug.log*
