@@ -1,22 +1,20 @@
 import { Global, Module } from "@nestjs/common";
-import { drizzle, NodePgDatabase } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
-import * as schema from "./schema";
+import {
+  createDb, Db,
+  ReviewersRepository, TicketsRepository, ReservationsRepository, ReservationLogsRepository,
+} from "@crq/db";
 
 export const DB = Symbol("DB");
-export type Db = NodePgDatabase<typeof schema>;
 
 @Global()
 @Module({
   providers: [
-    {
-      provide: DB,
-      useFactory: () => {
-        const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-        return drizzle(pool, { schema });
-      },
-    },
+    { provide: DB, useFactory: (): Db => createDb(process.env.DATABASE_URL).db },
+    { provide: ReviewersRepository, useFactory: (db: Db) => new ReviewersRepository(db), inject: [DB] },
+    { provide: TicketsRepository, useFactory: (db: Db) => new TicketsRepository(db), inject: [DB] },
+    { provide: ReservationsRepository, useFactory: (db: Db) => new ReservationsRepository(db), inject: [DB] },
+    { provide: ReservationLogsRepository, useFactory: (db: Db) => new ReservationLogsRepository(db), inject: [DB] },
   ],
-  exports: [DB],
+  exports: [DB, ReviewersRepository, TicketsRepository, ReservationsRepository, ReservationLogsRepository],
 })
 export class DatabaseModule {}

@@ -1,4 +1,4 @@
-import { buildAvailabilityWhere } from "./tickets.service";
+import { availabilityWhere } from "@crq/db";
 
 /** Recursively extract all string literals from drizzle SQL chunks (avoids circular refs from PgTable). */
 function extractSqlText(chunk: any): string {
@@ -14,7 +14,7 @@ function extractSqlText(chunk: any): string {
 
 describe("availability predicate", () => {
   it("produces a NOT EXISTS clause referencing expires_at and now", () => {
-    const sqlChunk = buildAvailabilityWhere("west_coast", new Date("2026-06-14T00:00:00Z"));
+    const sqlChunk = availabilityWhere("west_coast", new Date("2026-06-14T00:00:00Z"));
     const text = extractSqlText(sqlChunk);
     expect(text).toContain("not exists");
     expect(text.toLowerCase()).toContain("expires_at");

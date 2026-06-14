@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@crq/common": "workspace:*",
+    "@crq/db": "workspace:*",
     "@crq/shared": "workspace:*",
     "@nestjs/common": "^10.3.0",
     "@nestjs/core": "^10.3.0",
@@ -52,6 +53,7 @@
     "testEnvironment": "node",
     "moduleNameMapper": {
       "^@crq/common$": "<rootDir>/../../../packages/common/src/index.ts",
+      "^@crq/db$": "<rootDir>/../../../packages/db/src/index.ts",
       "^@crq/shared$": "<rootDir>/../../../packages/shared/src/index.ts"
     }
   }

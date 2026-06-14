@@ -13,6 +13,9 @@ importers:
       '@crq/common':
         specifier: workspace:*
         version: link:../../packages/common
+      '@crq/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@crq/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -117,6 +120,25 @@ importers:
       '@nestjs/common':
         specifier: ^10.3.0
         version: 10.4.22(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+
+  packages/db:
+    dependencies:
+      '@crq/shared':
+        specifier: workspace:*
+        version: link:../shared
+      drizzle-orm:
+        specifier: ^0.30.0
+        version: 0.30.10(@types/pg@8.20.0)(@types/react@18.3.31)(pg@8.21.0)(react@18.3.1)
+      pg:
+        specifier: ^8.11.0
+        version: 8.21.0
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.11.0
+        version: 8.20.0
       typescript:
         specifier: ^5.4.0
         version: 5.9.3

@@ -4,10 +4,8 @@ describe("SweeperService", () => {
   it("transitions each expired held reservation to released and emits", async () => {
     const expired = [{ id: "res1", ticketId: "t1", reviewerId: "r1", locale: "west_coast" }];
     const tx: any = {};
-    const db: any = {
-      execute: async () => expired,
-      transaction: async (cb: any) => cb(tx),
-    };
+    const db: any = { transaction: async (cb: any) => cb(tx) };
+    const reservationsRepo: any = { findExpiredHeld: async () => expired };
     const transitions: any[] = [];
     const reservations: any = { transition: async (_tx: any, a: any) => transitions.push(a) };
     const emitted: any[] = [];
@@ -15,7 +13,7 @@ describe("SweeperService", () => {
     const redis: any = { del: async () => {} };
     const clock: any = { now: () => new Date("2026-06-14T00:00:00Z") };
 
-    const svc = new SweeperService(db, reservations, events, redis, clock);
+    const svc = new SweeperService(db, reservationsRepo, reservations, events, redis, clock);
     await svc.sweep();
 
     expect(transitions[0]).toMatchObject({ reservationId: "res1", to: "released", reason: "expired_sweep" });

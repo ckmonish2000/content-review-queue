@@ -1,8 +1,6 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
-import { sql } from "drizzle-orm";
-import { LOCALES } from "@crq/shared";
-import { DB, Db } from "../database/database.module";
-import { tickets } from "../database/schema";
+import { Db, seed } from "@crq/db";
+import { DB } from "../database/database.module";
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -10,16 +8,10 @@ export class SeedService implements OnApplicationBootstrap {
   constructor(@Inject(DB) private db: Db) {}
 
   async onApplicationBootstrap() {
-    const [{ c }] = await this.db.select({ c: sql<number>`count(*)::int` }).from(tickets);
-    if (Number(c) > 0) { this.log.log("tickets exist; skipping seed"); return; }
-    const perLocale = Number(process.env.SEED_TICKETS_PER_LOCALE ?? 8);
-    const rows = [];
-    for (const locale of LOCALES) {
-      for (let i = 1; i <= perLocale; i++) {
-        rows.push({ locale, title: `${locale} review #${i}`, body: `Content body for ${locale} ticket ${i}.` });
-      }
-    }
-    await this.db.insert(tickets).values(rows);
-    this.log.log(`seeded ${rows.length} tickets`);
+    const result = await seed(this.db, {
+      ticketsPerLocale: Number(process.env.SEED_TICKETS_PER_LOCALE ?? 8),
+      reviewersPerLocale: Number(process.env.SEED_REVIEWERS_PER_LOCALE ?? 2),
+    });
+    this.log.log(`seed complete: ${result.tickets} tickets, ${result.reviewers} reviewers`);
   }
 }

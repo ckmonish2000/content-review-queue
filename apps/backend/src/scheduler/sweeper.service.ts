@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { Interval } from "@nestjs/schedule";
-import { sql } from "drizzle-orm";
-import { DB, Db } from "../database/database.module";
+import { Db, ReservationsRepository } from "@crq/db";
+import { DB } from "../database/database.module";
 import { ReservationsService } from "../reservations/reservations.service";
 import { EventsService } from "../events/events.service";
 import { REDIS } from "../redis/redis.module";
@@ -13,6 +13,7 @@ export class SweeperService {
   private readonly log = new Logger("Sweeper");
   constructor(
     @Inject(DB) private db: Db,
+    private reservationsRepo: ReservationsRepository,
     private reservations: ReservationsService,
     private events: EventsService,
     @Inject(REDIS) private redis: Redis,
@@ -24,11 +25,7 @@ export class SweeperService {
 
   async sweep(): Promise<void> {
     const now = this.clock.now();
-    const res: any = await this.db.execute(sql`
-      select r.id, r.ticket_id as "ticketId", r.reviewer_id as "reviewerId", t.locale
-      from reservations r join tickets t on t.id = r.ticket_id
-      where r.status = 'held' and r.expires_at <= ${now}`);
-    const expired: any[] = Array.isArray(res) ? res : res.rows ?? [];
+    const expired = await this.reservationsRepo.findExpiredHeld(now);
     if (!expired.length) return;
 
     await this.db.transaction(async (tx) => {
@@ -43,7 +40,7 @@ export class SweeperService {
     const locales = new Set(expired.map((r) => r.locale));
     for (const locale of locales) await this.redis.del(`available:${locale}`);
     for (const row of expired) {
-      this.events.emit({ type: "ticket.released", locale: row.locale, ticket_id: row.ticketId, at: now.toISOString() });
+      this.events.emit({ type: "ticket.released", locale: row.locale as any, ticket_id: row.ticketId, at: now.toISOString() });
     }
     this.log.log(`released ${expired.length} expired reservation(s)`);
   }

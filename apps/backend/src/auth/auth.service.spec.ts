@@ -1,22 +1,20 @@
 import { Test } from "@nestjs/testing";
 import { JwtModule, JwtService } from "@nestjs/jwt";
 import { AuthService } from "./auth.service";
-import { DB } from "../database/database.module";
+import { ReviewersRepository } from "@crq/db";
 
-const fakeDb = {
-  _row: { id: "rev-uuid", reviewerId: "rev_west_01", locale: "west_coast" },
-  insert() { return this; },
-  values() { return this; },
-  onConflictDoUpdate() { return this; },
-  returning() { return Promise.resolve([this._row]); },
-};
+const fakeReviewersRepo = {
+  upsert: async (_reviewerId: string, _locale: string) => ({
+    id: "rev-uuid", reviewerId: "rev_west_01", locale: "west_coast",
+  }),
+} as unknown as ReviewersRepository;
 
 describe("AuthService", () => {
   let service: AuthService; let jwt: JwtService;
   beforeEach(async () => {
     const mod = await Test.createTestingModule({
       imports: [JwtModule.register({ secret: "test" })],
-      providers: [AuthService, { provide: DB, useValue: fakeDb }],
+      providers: [AuthService, { provide: ReviewersRepository, useValue: fakeReviewersRepo }],
     }).compile();
     service = mod.get(AuthService); jwt = mod.get(JwtService);
   });

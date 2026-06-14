@@ -1,12 +1,5 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { Pool } from "pg";
+import { runMigrations } from "@crq/db";
 
-async function run() {
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-  const db = drizzle(pool);
-  await migrate(db, { migrationsFolder: "./drizzle" });
-  await pool.end();
-  console.log("migrations applied");
-}
-run().catch((e) => { console.error(e); process.exit(1); });
+runMigrations(process.env.DATABASE_URL, "./drizzle")
+  .then(() => { console.log("migrations applied"); })
+  .catch((e) => { console.error(e); process.exit(1); });

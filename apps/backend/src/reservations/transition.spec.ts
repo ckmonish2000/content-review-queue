@@ -1,15 +1,16 @@
 import { ReservationsService } from "./reservations.service";
 
 describe("transition()", () => {
-  it("updates reservation status and writes a matching log row", async () => {
-    const updates: any[] = []; const logs: any[] = [];
-    const tx: any = {
-      update: () => ({ set: (s: any) => ({ where: () => ({ returning: () => { updates.push(s); return Promise.resolve([{ id: "res1", ticketId: "t1", reviewerId: "r1", status: s.status }]); } }) }) }),
-      insert: () => ({ values: (v: any) => { logs.push(v); return Promise.resolve(); } }),
-    };
-    const svc = new ReservationsService(null as any, null as any, null as any);
-    await svc.transition(tx, { reservationId: "res1", ticketId: "t1", reviewerId: "r1", from: "held", to: "confirmed", reason: "confirm" });
-    expect(updates[0].status).toBe("confirmed");
-    expect(logs[0]).toMatchObject({ reservationId: "res1", fromStatus: "held", toStatus: "confirmed", reason: "confirm" });
+  it("updates reservation status and appends a matching log row via repos", async () => {
+    const updateCalls: any[] = []; const logCalls: any[] = [];
+    const reservationsRepo: any = { updateStatus: (id: string, to: string, at: Date, exec: any) => { updateCalls.push({ id, to }); return Promise.resolve(); } };
+    const logsRepo: any = { append: (a: any) => { logCalls.push(a); return Promise.resolve(); } };
+    const svc = new ReservationsService(
+      null as any, reservationsRepo, logsRepo, null as any, null as any, null as any,
+      { now: () => new Date("2026-06-14T00:00:00Z") } as any,
+    );
+    await svc.transition({} as any, { reservationId: "res1", ticketId: "t1", reviewerId: "r1", from: "held", to: "confirmed", reason: "confirm" });
+    expect(updateCalls[0]).toMatchObject({ id: "res1", to: "confirmed" });
+    expect(logCalls[0]).toMatchObject({ reservationId: "res1", fromStatus: "held", toStatus: "confirmed", reason: "confirm" });
   });
 });
