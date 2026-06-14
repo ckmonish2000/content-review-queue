@@ -3,7 +3,7 @@ import { JwtGuard } from "../auth/jwt.guard";
 import { CurrentReviewer, ReviewerContext } from "../auth/current-reviewer.decorator";
 import { TicketsService } from "./tickets.service";
 import { ReservationsService } from "../reservations/reservations.service";
-import { success } from "../common/api-envelope";
+import { success } from "@crq/common";
 import { REDIS } from "../redis/redis.module";
 import Redis from "ioredis";
 

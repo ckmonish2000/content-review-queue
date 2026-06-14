@@ -5,7 +5,7 @@ import { DB, Db } from "../database/database.module";
 import { ReservationsService } from "../reservations/reservations.service";
 import { EventsService } from "../events/events.service";
 import { REDIS } from "../redis/redis.module";
-import { CLOCK, Clock } from "../config/clock";
+import { CLOCK, Clock } from "@crq/common";
 import Redis from "ioredis";
 
 @Injectable()

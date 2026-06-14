@@ -1,6 +1,6 @@
 import { Controller, Get } from "@nestjs/common";
 import { MetricsService } from "./metrics.service";
-import { success } from "../common/api-envelope";
+import { success } from "@crq/common";
 
 @Controller("metrics")
 export class MetricsController {

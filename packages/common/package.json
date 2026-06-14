@@ -1,0 +1,9 @@
+{
+  "name": "@crq/common",
+  "version": "0.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "peerDependencies": { "@nestjs/common": "^10.3.0" },
+  "devDependencies": { "@nestjs/common": "^10.3.0", "typescript": "^5.4.0" }
+}

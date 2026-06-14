@@ -4,9 +4,8 @@ import type { Locale, ReservationStatus, ReservationDto } from "@crq/shared";
 import { DB, Db } from "../database/database.module";
 import { REDIS } from "../redis/redis.module";
 import { EventsService } from "../events/events.service";
-import { CLOCK, Clock } from "../config/clock";
+import { CLOCK, Clock, ReserveConflict, WrongLocale, TicketNotAvailable, LeaseExpired } from "@crq/common";
 import { tickets, reservations, reservationLogs } from "../database/schema";
-import { ReserveConflict, WrongLocale, TicketNotAvailable, LeaseExpired } from "../common/errors";
 import Redis from "ioredis";
 
 type Reason = "reserve" | "confirm" | "expired_sweep";

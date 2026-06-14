@@ -1,8 +1,7 @@
 import { Test } from "@nestjs/testing";
 import { INestApplication } from "@nestjs/common";
 import { AppModule } from "../src/app.module";
-import { AllExceptionsFilter } from "../src/common/all-exceptions.filter";
-import { CLOCK } from "../src/config/clock";
+import { AllExceptionsFilter, CLOCK } from "@crq/common";
 
 export class MutableClock { current = new Date(); now() { return this.current; } }
 

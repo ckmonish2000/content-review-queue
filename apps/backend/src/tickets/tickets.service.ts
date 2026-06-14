@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Locale, TicketDto } from "@crq/shared";
 import { DB, Db } from "../database/database.module";
 import { REDIS } from "../redis/redis.module";
-import { CLOCK, Clock } from "../config/clock";
+import { CLOCK, Clock } from "@crq/common";
 import { tickets, reservations } from "../database/schema";
 import Redis from "ioredis";
 

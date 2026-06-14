@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { LOCALES, MetricsDto, Locale } from "@crq/shared";
 import { DB, Db } from "../database/database.module";
 import { tickets, reservations } from "../database/schema";
-import { CLOCK, Clock } from "../config/clock";
+import { CLOCK, Clock } from "@crq/common";
 import { buildAvailabilityWhere } from "../tickets/tickets.service";
 
 @Injectable()

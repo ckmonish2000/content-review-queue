@@ -4,5 +4,5 @@
   "testRegex": ".e2e-spec.ts$",
   "transform": { "^.+\\.ts$": "ts-jest" },
   "testEnvironment": "node",
-  "moduleNameMapper": { "^@crq/shared$": "<rootDir>/../../../packages/shared/src/index.ts" }
+  "moduleNameMapper": { "^@crq/common$": "<rootDir>/../../../packages/common/src/index.ts", "^@crq/shared$": "<rootDir>/../../../packages/shared/src/index.ts" }
 }

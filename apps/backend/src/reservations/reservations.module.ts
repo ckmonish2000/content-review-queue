@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ReservationsService } from "./reservations.service";
 import { EventsModule } from "../events/events.module";
-import { CLOCK, SystemClock } from "../config/clock";
+import { CLOCK, SystemClock } from "@crq/common";
 
 @Module({
   imports: [EventsModule],

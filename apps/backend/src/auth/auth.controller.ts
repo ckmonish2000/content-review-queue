@@ -1,7 +1,7 @@
 import { Body, Controller, Post } from "@nestjs/common";
 import { LoginDto } from "@crq/shared";
 import { AuthService } from "./auth.service";
-import { success } from "../common/api-envelope";
+import { success } from "@crq/common";
 
 @Controller("auth")
 export class AuthController {
