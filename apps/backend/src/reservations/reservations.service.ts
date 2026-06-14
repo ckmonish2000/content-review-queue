@@ -5,10 +5,9 @@ import {
   ReservationsRepository, ReservationLogsRepository, TicketsRepository,
 } from "@crq/db";
 import { DB } from "../database/database.module";
-import { REDIS } from "../redis/redis.module";
+import { CacheService } from "@crq/redis";
 import { EventsService } from "../events/events.service";
 import { CLOCK, Clock, ReserveConflict, WrongLocale, TicketNotAvailable, LeaseExpired } from "@crq/common";
-import Redis from "ioredis";
 
 type Reason = "reserve" | "confirm" | "expired_sweep";
 
@@ -24,7 +23,7 @@ export class ReservationsService {
     private reservationsRepo: ReservationsRepository,
     private logsRepo: ReservationLogsRepository,
     private ticketsRepo: TicketsRepository,
-    @Inject(REDIS) private redis: Redis,
+    private cache: CacheService,
     private events: EventsService,
     @Inject(CLOCK) private clock?: Clock,
   ) {}
@@ -62,7 +61,7 @@ export class ReservationsService {
       return inserted;
     });
 
-    await this.redis.del(`available:${reviewer.locale}`);
+    await this.cache.invalidateLocale(reviewer.locale);
     this.events.emit({ type: "ticket.reserved", locale: reviewer.locale, ticket_id: ticketId, at: now.toISOString() });
     return {
       id: result.id, ticket_id: result.ticketId, reviewer_id: result.reviewerId,
@@ -79,7 +78,7 @@ export class ReservationsService {
       if (res.expiresAt.getTime() <= now.getTime()) throw new LeaseExpired();
       await this.transition(tx, { reservationId: res.id, ticketId, reviewerId: reviewer.id, from: "held", to: "confirmed", reason: "confirm" });
     });
-    await this.redis.del(`available:${reviewer.locale}`);
+    await this.cache.invalidateLocale(reviewer.locale);
     this.events.emit({ type: "ticket.confirmed", locale: reviewer.locale, ticket_id: ticketId, at: now.toISOString() });
   }
 }

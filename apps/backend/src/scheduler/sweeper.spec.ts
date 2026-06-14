@@ -10,10 +10,10 @@ describe("SweeperService", () => {
     const reservations: any = { transition: async (_tx: any, a: any) => transitions.push(a) };
     const emitted: any[] = [];
     const events: any = { emit: (e: any) => emitted.push(e) };
-    const redis: any = { del: async () => {} };
+    const cache: any = { invalidateLocales: async () => {} };
     const clock: any = { now: () => new Date("2026-06-14T00:00:00Z") };
 
-    const svc = new SweeperService(db, reservationsRepo, reservations, events, redis, clock);
+    const svc = new SweeperService(db, reservationsRepo, reservations, events, cache, clock);
     await svc.sweep();
 
     expect(transitions[0]).toMatchObject({ reservationId: "res1", to: "released", reason: "expired_sweep" });

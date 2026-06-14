@@ -16,6 +16,9 @@ importers:
       '@crq/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@crq/redis':
+        specifier: workspace:*
+        version: link:../../packages/redis
       '@crq/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -139,6 +142,19 @@ importers:
       '@types/pg':
         specifier: ^8.11.0
         version: 8.20.0
+      typescript:
+        specifier: ^5.4.0
+        version: 5.9.3
+
+  packages/redis:
+    dependencies:
+      '@crq/shared':
+        specifier: workspace:*
+        version: link:../shared
+      ioredis:
+        specifier: ^5.4.0
+        version: 5.11.1
+    devDependencies:
       typescript:
         specifier: ^5.4.0
         version: 5.9.3

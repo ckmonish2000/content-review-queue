@@ -1,0 +1,9 @@
+{
+  "name": "@crq/redis",
+  "version": "0.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "dependencies": { "@crq/shared": "workspace:*", "ioredis": "^5.4.0" },
+  "devDependencies": { "typescript": "^5.4.0" }
+}

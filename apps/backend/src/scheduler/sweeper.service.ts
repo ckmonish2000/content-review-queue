@@ -4,9 +4,9 @@ import { Db, ReservationsRepository } from "@crq/db";
 import { DB } from "../database/database.module";
 import { ReservationsService } from "../reservations/reservations.service";
 import { EventsService } from "../events/events.service";
-import { REDIS } from "../redis/redis.module";
+import { CacheService } from "@crq/redis";
 import { CLOCK, Clock } from "@crq/common";
-import Redis from "ioredis";
+import type { Locale } from "@crq/shared";
 
 @Injectable()
 export class SweeperService {
@@ -16,7 +16,7 @@ export class SweeperService {
     private reservationsRepo: ReservationsRepository,
     private reservations: ReservationsService,
     private events: EventsService,
-    @Inject(REDIS) private redis: Redis,
+    private cache: CacheService,
     @Inject(CLOCK) private clock: Clock,
   ) {}
 
@@ -37,8 +37,8 @@ export class SweeperService {
       }
     });
 
-    const locales = new Set(expired.map((r) => r.locale));
-    for (const locale of locales) await this.redis.del(`available:${locale}`);
+    const locales = new Set(expired.map((r) => r.locale as Locale));
+    await this.cache.invalidateLocales(locales);
     for (const row of expired) {
       this.events.emit({ type: "ticket.released", locale: row.locale as any, ticket_id: row.ticketId, at: now.toISOString() });
     }
