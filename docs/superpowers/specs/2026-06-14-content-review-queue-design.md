@@ -65,9 +65,9 @@ never leak.
    **partial unique index** `UNIQUE (ticket_id) WHERE status = 'held'`, not by
    app code and not by a distributed lock. Concurrent reserves: one commits, the
    other hits the constraint → clean 409.
-3. **Active sweeper (housekeeping).** A 20-min cron flips stale `held → released`
-   so stored status stays tidy and the re-queue is demoable — **not** for
-   correctness.
+3. **Active sweeper (housekeeping).** A 30s cron flips stale `held → released`
+   so the stored `status` column stays fresh for accurate metrics — **not** for
+   correctness or availability (both handled by the lazy `expires_at` filter).
 
 **Rejected alternative:** Redis-TTL-expiry-fires-an-event-that-frees-the-ticket.
 Keyspace notifications are best-effort pub/sub: a dropped event (service restart,
@@ -137,7 +137,7 @@ error: { code, message } }`.
 | GET /tickets/available | List claimable tickets for token's locale | Cache → computed query. Excludes held-and-unexpired. |
 | POST /tickets/:id/reserve | Atomically lease for 20 min | 409 if held / 403 wrong locale / 404 not active. Returns `{ reservation, expires_at }`. |
 | POST /tickets/:id/confirm | Commit the active lease | 410 if lease expired, 403 if not owned. Sets confirmed. |
-| GET /metrics | Queue health | Live-computed (uses expires_at, not stale status). |
+| GET /metrics | Queue health | Counts from stored `status` column (kept fresh by 30s sweep). |
 | GET /events?locale=… | SSE stream | Pushes ticket.reserved/confirmed/released to locale clients. |
 
 ## 6. Flows
@@ -160,15 +160,23 @@ Load caller's `held` reservation; assert `expires_at > now()` (else **410 Gone**
 and ownership; `transition(held → confirmed, reason='confirm')`; invalidate cache;
 emit `ticket.confirmed`.
 
-### Auto-release (sweeper, every 20 min)
+### Auto-release (sweeper, every 30s)
 Set-based `UPDATE` of `held` rows where `expires_at < now()` →
 `transition(held → released, reason='expired_sweep')`; emit `ticket.released` +
 cache invalidation per affected locale. Idempotent.
 
+**Re-queue visibility is lazy and instant, independent of the sweep.** A ticket
+reappears in `available` the moment its lease expires, because the availability
+query filters `expires_at > now()` (the correctness floor) — *not* when the sweep
+runs. The 30s sweep's only job is keeping the stored `status` column fresh so the
+metrics counts are accurate; it is never load-bearing for correctness or
+availability.
+
 ## 7. Cross-Cutting
 
-- **Metrics:** live-computed counts — active, held (unexpired), confirmed,
-  released, available-per-locale.
+- **Metrics:** counts read from the stored `status` column (active, held,
+  confirmed, released, available-per-locale). Accurate because the 30s sweep
+  keeps `status` fresh — at most ~30s of lag on expired-but-not-yet-swept holds.
 - **Redis:** `available:{locale}` cache (short TTL, invalidated on every
   transition); `ratelimit:{reviewerId}` via INCR+TTL on reserve.
 - **Errors:** global exception filter → consistent envelope; 409 taken, 410 lease
