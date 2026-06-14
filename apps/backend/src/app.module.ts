@@ -5,6 +5,7 @@ import { RedisModule } from "./redis/redis.module";
 import { AuthModule } from "./auth/auth.module";
 import { EventsModule } from "./events/events.module";
 import { TicketsModule } from "./tickets/tickets.module";
+import { MetricsModule } from "./metrics/metrics.module";
 
-@Module({ imports: [ScheduleModule.forRoot(), DatabaseModule, RedisModule, AuthModule, EventsModule, TicketsModule] })
+@Module({ imports: [ScheduleModule.forRoot(), DatabaseModule, RedisModule, AuthModule, EventsModule, TicketsModule, MetricsModule] })
 export class AppModule {}
