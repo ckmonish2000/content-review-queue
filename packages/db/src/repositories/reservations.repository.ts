@@ -40,6 +40,23 @@ export class ReservationsRepository {
     return Array.isArray(res) ? res : res.rows ?? [];
   }
 
+  /** A reviewer's active held reservations (not expired), joined with ticket title/body. */
+  async findHeldByReviewer(reviewerId: string, now: Date, exec: Executor = this.db): Promise<{
+    reservationId: string; ticketId: string; title: string; body: string;
+    locale: string; status: string; expiresAt: Date; heldAt: Date;
+  }[]> {
+    const res: any = await exec.execute(sql`
+      select r.id as "reservationId", r.ticket_id as "ticketId",
+             t.title, t.body, t.locale, r.status,
+             r.expires_at as "expiresAt", r.held_at as "heldAt"
+      from reservations r join tickets t on t.id = r.ticket_id
+      where r.reviewer_id = ${reviewerId}
+        and r.status = 'held'
+        and r.expires_at > ${now}
+      order by r.expires_at asc`);
+    return Array.isArray(res) ? res : res.rows ?? [];
+  }
+
   async countByStatus(status: ReservationStatus, exec: Executor = this.db): Promise<number> {
     const [{ c }] = await exec.select({ c: sql<number>`count(*)::int` }).from(reservations).where(eq(reservations.status, status));
     return Number(c);

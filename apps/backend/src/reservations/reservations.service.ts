@@ -1,6 +1,6 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import type { Locale, ReservationDto, ReservationStatus } from "@crq/shared";
+import type { Locale, ReservationDto, ReservationStatus, ReservationWithTicketDto } from "@crq/shared";
 import {
   Db, Executor,
   ReservationsRepository, ReservationLogsRepository, TicketsRepository,
@@ -70,6 +70,21 @@ export class ReservationsService {
       id: result.id, ticket_id: result.ticketId, reviewer_id: result.reviewerId,
       status: result.status, expires_at: result.expiresAt.toISOString(), held_at: result.heldAt.toISOString(),
     };
+  }
+
+  async listHeldForReviewer(reviewerId: string): Promise<ReservationWithTicketDto[]> {
+    const now = this.clock?.now() ?? new Date();
+    const rows = await this.reservationsRepo.findHeldByReviewer(reviewerId, now);
+    return rows.map((r) => ({
+      reservation_id: r.reservationId,
+      ticket_id: r.ticketId,
+      title: r.title,
+      body: r.body,
+      locale: r.locale as any,
+      status: r.status as any,
+      expires_at: r.expiresAt.toISOString(),
+      held_at: r.heldAt.toISOString(),
+    }));
   }
 
   async confirm(ticketId: string, reviewer: { id: string; locale: Locale }) {

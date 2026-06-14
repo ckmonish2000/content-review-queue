@@ -24,6 +24,17 @@ export interface ReservationDto {
   held_at: string;
 }
 
+export interface ReservationWithTicketDto {
+  reservation_id: string;
+  ticket_id: string;
+  title: string;
+  body: string;
+  locale: Locale;
+  status: ReservationStatus;
+  expires_at: string;
+  held_at: string;
+}
+
 export interface MetricsDto {
   active_tickets: number;
   held: number;
