@@ -5,33 +5,40 @@ import { loadSession, saveSession, clearSession } from "./session";
 import { Login } from "./components/Login";
 import { TicketList } from "./components/TicketList";
 import { ReservedList } from "./components/ReservedList";
+import { ConfirmedList } from "./components/ConfirmedList";
+
+type Tab = "reserved" | "confirmed" | "available";
 
 export function App() {
   const existing = loadSession();
   const [token, setToken] = useState<string | null>(existing?.token ?? null);
   const [locale, setLocale] = useState<Locale | null>(existing?.locale ?? null);
+  const [tab, setTab] = useState<Tab>("reserved");
   const [tickets, setTickets] = useState<TicketDto[]>([]);
-  const [reservations, setReservations] = useState<ReservationWithTicketDto[]>([]);
+  const [held, setHeld] = useState<ReservationWithTicketDto[]>([]);
+  const [confirmed, setConfirmed] = useState<ReservationWithTicketDto[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async (t: string) => {
     try {
-      const [avail, mine] = await Promise.all([api.available(t), api.myReservations(t)]);
+      const [avail, heldList, confirmedList] = await Promise.all([
+        api.available(t),
+        api.heldReservations(t),
+        api.confirmedReservations(t),
+      ]);
       setTickets(avail);
-      setReservations(mine);
+      setHeld(heldList);
+      setConfirmed(confirmedList);
       setError(null);
     } catch (e: unknown) {
-      // an expired/invalid token will fail here; surface it and drop the session
       setError((e as Error).message);
     }
   }, []);
 
-  // Rehydrate: if we restored a session from cookie, load data immediately.
   useEffect(() => {
     if (token) refresh(token);
   }, [token, refresh]);
 
-  // Live updates: any change in our locale re-pulls both lists (REST = source of truth).
   useEffect(() => {
     if (!token || !locale) return;
     const es = new EventSource(`/events?locale=${locale}`);
@@ -53,13 +60,13 @@ export function App() {
 
   async function handleReserve(id: string) {
     if (!token) return;
-    try { await api.reserve(token, id); await refresh(token); }
+    try { await api.reserve(token, id); await refresh(token); setTab("reserved"); }
     catch (e: unknown) { setError((e as Error).message); }
   }
 
   async function handleConfirm(ticketId: string) {
     if (!token) return;
-    try { await api.confirm(token, ticketId); await refresh(token); }
+    try { await api.confirm(token, ticketId); await refresh(token); setTab("confirmed"); }
     catch (e: unknown) { setError((e as Error).message); }
   }
 
@@ -68,7 +75,9 @@ export function App() {
     setToken(null);
     setLocale(null);
     setTickets([]);
-    setReservations([]);
+    setHeld([]);
+    setConfirmed([]);
+    setTab("reserved");
   }
 
   if (!token) return (
@@ -89,14 +98,20 @@ export function App() {
       </header>
       <main className="container">
         {error && <div className="error">{error}</div>}
-        <section>
-          <h2 className="section-title">My Reserved Tickets</h2>
-          <ReservedList reservations={reservations} onConfirm={handleConfirm} />
-        </section>
-        <section>
-          <h2 className="section-title">Available Tickets</h2>
-          <TicketList tickets={tickets} onReserve={handleReserve} />
-        </section>
+        <div className="tabs">
+          <button className={`tab${tab === "reserved" ? " active" : ""}`} onClick={() => setTab("reserved")}>
+            Reserved <span className="count">{held.length}</span>
+          </button>
+          <button className={`tab${tab === "confirmed" ? " active" : ""}`} onClick={() => setTab("confirmed")}>
+            Confirmed <span className="count">{confirmed.length}</span>
+          </button>
+          <button className={`tab${tab === "available" ? " active" : ""}`} onClick={() => setTab("available")}>
+            Available <span className="count">{tickets.length}</span>
+          </button>
+        </div>
+        {tab === "reserved" && <ReservedList reservations={held} onConfirm={handleConfirm} />}
+        {tab === "confirmed" && <ConfirmedList reservations={confirmed} />}
+        {tab === "available" && <TicketList tickets={tickets} onReserve={handleReserve} />}
       </main>
     </>
   );

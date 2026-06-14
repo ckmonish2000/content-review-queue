@@ -6,7 +6,7 @@ export function ReservedList({ reservations, onConfirm }: {
   reservations: ReservationWithTicketDto[];
   onConfirm: (ticketId: string) => void;
 }) {
-  if (!reservations.length) return <div className="empty">You have no active reservations. Reserve a ticket below to start.</div>;
+  if (!reservations.length) return <div className="empty">You have no active reservations.</div>;
   return (
     <div className="grid">
       {reservations.map((r) => (

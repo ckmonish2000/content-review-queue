@@ -23,7 +23,10 @@ export const api = {
   async confirm(token: string, id: string) {
     return unwrap<ReservationDto>(await fetch(`/tickets/${id}/confirm`, { method: "POST", headers: { authorization: `Bearer ${token}` } }));
   },
-  async myReservations(token: string) {
-    return unwrap<ReservationWithTicketDto[]>(await fetch("/reservations", { headers: { authorization: `Bearer ${token}` } }));
+  async heldReservations(token: string) {
+    return unwrap<ReservationWithTicketDto[]>(await fetch("/reservations?status=held", { headers: { authorization: `Bearer ${token}` } }));
+  },
+  async confirmedReservations(token: string) {
+    return unwrap<ReservationWithTicketDto[]>(await fetch("/reservations?status=confirmed", { headers: { authorization: `Bearer ${token}` } }));
   },
 };
