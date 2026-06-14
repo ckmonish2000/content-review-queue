@@ -16,6 +16,7 @@ RUN corepack enable
 WORKDIR /repo
 COPY --from=build /repo/node_modules ./node_modules
 COPY --from=build /repo/packages ./packages
+COPY --from=build /repo/apps/backend/node_modules ./apps/backend/node_modules
 COPY --from=build /repo/apps/backend/dist ./apps/backend/dist
 COPY --from=build /repo/apps/backend/drizzle ./apps/backend/drizzle
 COPY --from=build /repo/apps/backend/package.json ./apps/backend/
