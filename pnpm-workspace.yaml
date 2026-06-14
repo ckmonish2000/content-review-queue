@@ -1,3 +1,8 @@
 packages:
   - "packages/*"
   - "apps/*"
+
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - "esbuild"
+  - "es5-ext"
