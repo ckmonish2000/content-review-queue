@@ -4,7 +4,9 @@ import { reservations } from "./reservations";
 
 export const reservationLogs = pgTable("reservation_logs", {
   id: uuid("id").primaryKey().defaultRandom(),
-  reservationId: uuid("reservation_id").notNull().references(() => reservations.id),
+  reservationId: uuid("reservation_id")
+    .notNull()
+    .references(() => reservations.id),
   ticketId: uuid("ticket_id").notNull(),
   reviewerId: uuid("reviewer_id").notNull(),
   fromStatus: reservationStatusEnum("from_status"),

@@ -8,7 +8,8 @@ export class ReviewersRepository {
 
   /** Upsert by reviewer_id; returns the row. */
   async upsert(reviewerId: string, locale: Locale, exec: Executor = this.db) {
-    const [row] = await exec.insert(reviewers)
+    const [row] = await exec
+      .insert(reviewers)
       .values({ reviewerId, locale })
       .onConflictDoUpdate({ target: reviewers.reviewerId, set: { locale } })
       .returning();

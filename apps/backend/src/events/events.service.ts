@@ -8,7 +8,10 @@ export class EventsService {
 
   private getOrCreate(locale: Locale): Subject<MessageEvent> {
     let s = this.streams.get(locale);
-    if (!s) { s = new Subject<MessageEvent>(); this.streams.set(locale, s); }
+    if (!s) {
+      s = new Subject<MessageEvent>();
+      this.streams.set(locale, s);
+    }
     return s;
   }
 

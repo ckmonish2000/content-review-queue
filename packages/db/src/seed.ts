@@ -3,8 +3,14 @@ import type { Db } from "./client";
 import { ReviewersRepository } from "./repositories/reviewers.repository";
 import { TicketsRepository } from "./repositories/tickets.repository";
 
-export interface SeedOptions { ticketsPerLocale: number; reviewersPerLocale: number; }
-export interface SeedResult { tickets: number; reviewers: number; }
+export interface SeedOptions {
+  ticketsPerLocale: number;
+  reviewersPerLocale: number;
+}
+export interface SeedResult {
+  tickets: number;
+  reviewers: number;
+}
 
 export async function seed(db: Db, opts: SeedOptions): Promise<SeedResult> {
   const ticketsRepo = new TicketsRepository(db);
@@ -15,7 +21,11 @@ export async function seed(db: Db, opts: SeedOptions): Promise<SeedResult> {
     const rows: { locale: Locale; title: string; body: string }[] = [];
     for (const locale of LOCALES) {
       for (let i = 1; i <= opts.ticketsPerLocale; i++) {
-        rows.push({ locale, title: `${locale} review #${i}`, body: `Content body for ${locale} ticket ${i}.` });
+        rows.push({
+          locale,
+          title: `${locale} review #${i}`,
+          body: `Content body for ${locale} ticket ${i}.`,
+        });
       }
     }
     await ticketsRepo.insertMany(rows);

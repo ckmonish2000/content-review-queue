@@ -16,7 +16,11 @@ describe("SweeperService", () => {
     const svc = new SweeperService(db, reservationsRepo, reservations, events, cache, clock);
     await svc.sweep();
 
-    expect(transitions[0]).toMatchObject({ reservationId: "res1", to: "released", reason: "expired_sweep" });
+    expect(transitions[0]).toMatchObject({
+      reservationId: "res1",
+      to: "released",
+      reason: "expired_sweep",
+    });
     expect(emitted[0]).toMatchObject({ type: "ticket.released", ticket_id: "t1" });
   });
 });

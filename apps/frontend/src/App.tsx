@@ -55,19 +55,31 @@ export function App() {
       saveSession({ token: r.token, locale: r.locale, reviewerId: r.reviewer_id });
       setToken(r.token);
       setLocale(r.locale);
-    } catch (e: unknown) { setError((e as Error).message); }
+    } catch (e: unknown) {
+      setError((e as Error).message);
+    }
   }
 
   async function handleReserve(id: string) {
     if (!token) return;
-    try { await api.reserve(token, id); await refresh(token); setTab("reserved"); }
-    catch (e: unknown) { setError((e as Error).message); }
+    try {
+      await api.reserve(token, id);
+      await refresh(token);
+      setTab("reserved");
+    } catch (e: unknown) {
+      setError((e as Error).message);
+    }
   }
 
   async function handleConfirm(ticketId: string) {
     if (!token) return;
-    try { await api.confirm(token, ticketId); await refresh(token); setTab("confirmed"); }
-    catch (e: unknown) { setError((e as Error).message); }
+    try {
+      await api.confirm(token, ticketId);
+      await refresh(token);
+      setTab("confirmed");
+    } catch (e: unknown) {
+      setError((e as Error).message);
+    }
   }
 
   function handleLogout() {
@@ -80,12 +92,17 @@ export function App() {
     setTab("reserved");
   }
 
-  if (!token) return (
-    <>
-      <Login onLogin={handleLogin} />
-      {error && <div className="container"><div className="error">{error}</div></div>}
-    </>
-  );
+  if (!token)
+    return (
+      <>
+        <Login onLogin={handleLogin} />
+        {error && (
+          <div className="container">
+            <div className="error">{error}</div>
+          </div>
+        )}
+      </>
+    );
 
   return (
     <>
@@ -93,19 +110,30 @@ export function App() {
         <h1>Content Review Queue</h1>
         <div className="row" style={{ gap: 10 }}>
           <span className="badge">{locale?.replace("_", " ")}</span>
-          <button className="btn ghost" onClick={handleLogout}>Log out</button>
+          <button className="btn ghost" onClick={handleLogout}>
+            Log out
+          </button>
         </div>
       </header>
       <main className="container">
         {error && <div className="error">{error}</div>}
         <div className="tabs">
-          <button className={`tab${tab === "reserved" ? " active" : ""}`} onClick={() => setTab("reserved")}>
+          <button
+            className={`tab${tab === "reserved" ? " active" : ""}`}
+            onClick={() => setTab("reserved")}
+          >
             Reserved <span className="count">{held.length}</span>
           </button>
-          <button className={`tab${tab === "confirmed" ? " active" : ""}`} onClick={() => setTab("confirmed")}>
+          <button
+            className={`tab${tab === "confirmed" ? " active" : ""}`}
+            onClick={() => setTab("confirmed")}
+          >
             Confirmed <span className="count">{confirmed.length}</span>
           </button>
-          <button className={`tab${tab === "available" ? " active" : ""}`} onClick={() => setTab("available")}>
+          <button
+            className={`tab${tab === "available" ? " active" : ""}`}
+            onClick={() => setTab("available")}
+          >
             Available <span className="count">{tickets.length}</span>
           </button>
         </div>

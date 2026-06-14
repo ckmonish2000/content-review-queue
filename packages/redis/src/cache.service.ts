@@ -7,7 +7,9 @@ const RATE_LIMIT_WINDOW_SECONDS = 60;
 export class CacheService {
   constructor(private redis: Redis) {}
 
-  private availableKey(locale: Locale) { return `available:${locale}`; }
+  private availableKey(locale: Locale) {
+    return `available:${locale}`;
+  }
 
   /** Cached available-ticket list for a locale, or null on miss. */
   async getAvailable(locale: Locale): Promise<TicketDto[] | null> {
@@ -17,7 +19,12 @@ export class CacheService {
 
   /** Cache the available-ticket list for a locale (short TTL). */
   async setAvailable(locale: Locale, tickets: TicketDto[]): Promise<void> {
-    await this.redis.set(this.availableKey(locale), JSON.stringify(tickets), "EX", AVAILABLE_TTL_SECONDS);
+    await this.redis.set(
+      this.availableKey(locale),
+      JSON.stringify(tickets),
+      "EX",
+      AVAILABLE_TTL_SECONDS,
+    );
   }
 
   /** Invalidate one locale's cached available list (after reserve/confirm/release). */

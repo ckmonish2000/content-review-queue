@@ -8,7 +8,12 @@ function formatTime(iso?: string): string {
 }
 
 export function ConfirmedList({ reservations }: { reservations: ReservationWithTicketDto[] }) {
-  if (!reservations.length) return <div className="empty">No confirmed tickets yet. Confirm a reserved ticket to see it here.</div>;
+  if (!reservations.length)
+    return (
+      <div className="empty">
+        No confirmed tickets yet. Confirm a reserved ticket to see it here.
+      </div>
+    );
   return (
     <div className="grid">
       {reservations.map((r) => (

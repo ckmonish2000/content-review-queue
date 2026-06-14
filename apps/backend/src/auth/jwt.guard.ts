@@ -8,7 +8,8 @@ export class JwtGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest();
     const header: string | undefined = req.headers.authorization;
     const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
-    if (!token) throw new UnauthorizedException({ code: "NO_TOKEN", message: "Missing bearer token" });
+    if (!token)
+      throw new UnauthorizedException({ code: "NO_TOKEN", message: "Missing bearer token" });
     try {
       const p = this.jwt.verify(token);
       req.reviewer = { id: p.sub, reviewerId: p.reviewer_id, locale: p.locale };

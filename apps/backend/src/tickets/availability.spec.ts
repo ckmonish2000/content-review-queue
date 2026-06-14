@@ -4,7 +4,7 @@ import { availabilityWhere } from "@crq/db";
 function extractSqlText(chunk: any): string {
   if (!chunk || typeof chunk !== "object") return "";
   if (chunk.constructor?.name === "StringChunk") {
-    return (chunk.value as string[] ?? []).join("");
+    return ((chunk.value as string[]) ?? []).join("");
   }
   if (Array.isArray(chunk.queryChunks)) {
     return chunk.queryChunks.map(extractSqlText).join("");

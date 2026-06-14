@@ -7,7 +7,11 @@ export const REDIS = Symbol("REDIS");
 @Module({
   providers: [
     { provide: REDIS, useFactory: (): Redis => createRedis(process.env.REDIS_URL) },
-    { provide: CacheService, useFactory: (redis: Redis) => new CacheService(redis), inject: [REDIS] },
+    {
+      provide: CacheService,
+      useFactory: (redis: Redis) => new CacheService(redis),
+      inject: [REDIS],
+    },
   ],
   exports: [REDIS, CacheService],
 })

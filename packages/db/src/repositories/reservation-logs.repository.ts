@@ -7,10 +7,17 @@ type Reason = "reserve" | "confirm" | "expired_sweep";
 export class ReservationLogsRepository {
   constructor(private db: Db) {}
 
-  async append(args: {
-    reservationId: string; ticketId: string; reviewerId: string;
-    fromStatus: ReservationStatus | null; toStatus: ReservationStatus; reason: Reason;
-  }, exec: Executor = this.db) {
+  async append(
+    args: {
+      reservationId: string;
+      ticketId: string;
+      reviewerId: string;
+      fromStatus: ReservationStatus | null;
+      toStatus: ReservationStatus;
+      reason: Reason;
+    },
+    exec: Executor = this.db,
+  ) {
     await exec.insert(reservationLogs).values(args);
   }
 }

@@ -18,7 +18,14 @@ export function availabilityWhere(locale: Locale, now: Date) {
 }
 
 function toDto(r: typeof tickets.$inferSelect): TicketDto {
-  return { id: r.id, locale: r.locale, title: r.title, body: r.body, status: r.status, created_at: r.createdAt.toISOString() };
+  return {
+    id: r.id,
+    locale: r.locale,
+    title: r.title,
+    body: r.body,
+    status: r.status,
+    created_at: r.createdAt.toISOString(),
+  };
 }
 
 export class TicketsRepository {
@@ -30,12 +37,18 @@ export class TicketsRepository {
   }
 
   async countAvailable(locale: Locale, now: Date, exec: Executor = this.db): Promise<number> {
-    const [{ c }] = await exec.select({ c: sql<number>`count(*)::int` }).from(tickets).where(availabilityWhere(locale, now));
+    const [{ c }] = await exec
+      .select({ c: sql<number>`count(*)::int` })
+      .from(tickets)
+      .where(availabilityWhere(locale, now));
     return Number(c);
   }
 
   async countActive(exec: Executor = this.db): Promise<number> {
-    const [{ c }] = await exec.select({ c: sql<number>`count(*)::int` }).from(tickets).where(eq(tickets.status, "active"));
+    const [{ c }] = await exec
+      .select({ c: sql<number>`count(*)::int` })
+      .from(tickets)
+      .where(eq(tickets.status, "active"));
     return Number(c);
   }
 
@@ -50,7 +63,10 @@ export class TicketsRepository {
     return Number(c);
   }
 
-  async insertMany(values: { locale: Locale; title: string; body: string }[], exec: Executor = this.db) {
+  async insertMany(
+    values: { locale: Locale; title: string; body: string }[],
+    exec: Executor = this.db,
+  ) {
     await exec.insert(tickets).values(values);
   }
 }

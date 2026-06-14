@@ -27,7 +27,11 @@ export class TicketsController {
   async reserve(@Param("id") id: string, @CurrentReviewer() r: ReviewerContext) {
     const limit = this.config.get<AppConfig>("app")!.rateLimitReservePerMin;
     const allowed = await this.cache.rateLimitAllow(r.reviewerId, limit);
-    if (!allowed) throw new HttpException({ code: "RATE_LIMITED", message: "Too many requests" }, HttpStatus.TOO_MANY_REQUESTS);
+    if (!allowed)
+      throw new HttpException(
+        { code: "RATE_LIMITED", message: "Too many requests" },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     return success(await this.reservations.reserve(id, { id: r.id, locale: r.locale }));
   }
 

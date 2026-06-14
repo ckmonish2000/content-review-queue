@@ -13,11 +13,15 @@ export class ReservationsController {
   async mine(@CurrentReviewer() r: ReviewerContext, @Query("status") status?: string) {
     const which = status ?? "held";
     if (which !== "held" && which !== "confirmed") {
-      throw new BadRequestException({ code: "BAD_STATUS", message: "status must be 'held' or 'confirmed'" });
+      throw new BadRequestException({
+        code: "BAD_STATUS",
+        message: "status must be 'held' or 'confirmed'",
+      });
     }
-    const data = which === "confirmed"
-      ? await this.reservations.listConfirmedForReviewer(r.id)
-      : await this.reservations.listHeldForReviewer(r.id);
+    const data =
+      which === "confirmed"
+        ? await this.reservations.listConfirmedForReviewer(r.id)
+        : await this.reservations.listHeldForReviewer(r.id);
     return success(data);
   }
 }

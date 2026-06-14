@@ -2,7 +2,10 @@ import React from "react";
 import type { ReservationWithTicketDto } from "@crq/shared";
 import { Countdown } from "./Countdown";
 
-export function ReservedList({ reservations, onConfirm }: {
+export function ReservedList({
+  reservations,
+  onConfirm,
+}: {
   reservations: ReservationWithTicketDto[];
   onConfirm: (ticketId: string) => void;
 }) {
@@ -15,7 +18,9 @@ export function ReservedList({ reservations, onConfirm }: {
           <p>{r.body}</p>
           <div className="row">
             <Countdown expiresAt={r.expires_at} />
-            <button className="btn good" onClick={() => onConfirm(r.ticket_id)}>Confirm</button>
+            <button className="btn good" onClick={() => onConfirm(r.ticket_id)}>
+              Confirm
+            </button>
           </div>
         </div>
       ))}

@@ -3,8 +3,15 @@ import type { Locale } from "./locales";
 export type TicketStatus = "active" | "completed";
 export type ReservationStatus = "held" | "confirmed" | "released";
 
-export interface LoginDto { reviewer_id: string; locale: Locale; }
-export interface LoginResponse { token: string; reviewer_id: string; locale: Locale; }
+export interface LoginDto {
+  reviewer_id: string;
+  locale: Locale;
+}
+export interface LoginResponse {
+  token: string;
+  reviewer_id: string;
+  locale: Locale;
+}
 
 export interface TicketDto {
   id: string;

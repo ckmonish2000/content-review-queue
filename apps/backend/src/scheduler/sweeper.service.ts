@@ -25,7 +25,9 @@ export class SweeperService {
   // directly. ConfigModule.forRoot() populates process.env from .env early enough
   // that this works correctly for both local and Docker deployments.
   @Interval(Number(process.env.SWEEP_INTERVAL_MS ?? 30000))
-  async tick() { await this.sweep(); }
+  async tick() {
+    await this.sweep();
+  }
 
   async sweep(): Promise<void> {
     const now = this.clock.now();
@@ -35,8 +37,12 @@ export class SweeperService {
     await this.db.transaction(async (tx) => {
       for (const row of expired) {
         await this.reservations.transition(tx, {
-          reservationId: row.id, ticketId: row.ticketId, reviewerId: row.reviewerId,
-          from: "held", to: "released", reason: "expired_sweep",
+          reservationId: row.id,
+          ticketId: row.ticketId,
+          reviewerId: row.reviewerId,
+          from: "held",
+          to: "released",
+          reason: "expired_sweep",
         });
       }
     });
@@ -44,7 +50,12 @@ export class SweeperService {
     const locales = new Set(expired.map((r) => r.locale as Locale));
     await this.cache.invalidateLocales(locales);
     for (const row of expired) {
-      this.events.emit({ type: "ticket.released", locale: row.locale as any, ticket_id: row.ticketId, at: now.toISOString() });
+      this.events.emit({
+        type: "ticket.released",
+        locale: row.locale as any,
+        ticket_id: row.ticketId,
+        at: now.toISOString(),
+      });
     }
     this.log.log(`released ${expired.length} expired reservation(s)`);
   }

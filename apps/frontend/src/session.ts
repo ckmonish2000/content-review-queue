@@ -1,6 +1,10 @@
 import type { Locale } from "@crq/shared";
 
-export interface Session { token: string; locale: Locale; reviewerId: string; }
+export interface Session {
+  token: string;
+  locale: Locale;
+  reviewerId: string;
+}
 
 const COOKIE = "crq_session";
 const MAX_AGE = 60 * 60 * 12; // 12h, matches JWT default

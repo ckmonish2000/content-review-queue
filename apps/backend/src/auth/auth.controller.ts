@@ -7,5 +7,7 @@ import { success } from "@crq/common";
 export class AuthController {
   constructor(private auth: AuthService) {}
   @Post("login")
-  async login(@Body() dto: LoginDto) { return success(await this.auth.login(dto)); }
+  async login(@Body() dto: LoginDto) {
+    return success(await this.auth.login(dto));
+  }
 }

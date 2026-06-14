@@ -13,7 +13,10 @@ export function createDb(connectionString: string | undefined): { db: Db; pool: 
   return { db, pool };
 }
 
-export async function runMigrations(connectionString: string | undefined, migrationsFolder: string): Promise<void> {
+export async function runMigrations(
+  connectionString: string | undefined,
+  migrationsFolder: string,
+): Promise<void> {
   const pool = new Pool({ connectionString });
   const db = drizzle(pool);
   await drizzleMigrate(db, { migrationsFolder });

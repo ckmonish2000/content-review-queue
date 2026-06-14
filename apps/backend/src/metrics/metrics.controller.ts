@@ -6,5 +6,7 @@ import { success } from "@crq/common";
 export class MetricsController {
   constructor(private metrics: MetricsService) {}
   @Get()
-  async get() { return success(await this.metrics.metrics()); }
+  async get() {
+    return success(await this.metrics.metrics());
+  }
 }

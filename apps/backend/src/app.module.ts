@@ -19,8 +19,15 @@ import { loadConfig, validateConfig } from "./config/configuration";
       load: [() => ({ app: validateConfig(loadConfig()) })],
     }),
     ScheduleModule.forRoot(),
-    DatabaseModule, RedisModule, AuthModule, EventsModule,
-    ReservationsModule, TicketsModule, MetricsModule, SchedulerModule, SeedModule,
+    DatabaseModule,
+    RedisModule,
+    AuthModule,
+    EventsModule,
+    ReservationsModule,
+    TicketsModule,
+    MetricsModule,
+    SchedulerModule,
+    SeedModule,
   ],
 })
 export class AppModule {}

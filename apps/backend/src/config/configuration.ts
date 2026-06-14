@@ -33,12 +33,16 @@ export function validateConfig(cfg: AppConfig): AppConfig {
   if (!cfg.redisUrl) problems.push("REDIS_URL is required");
   if (!cfg.jwtSecret) problems.push("JWT_SECRET is required");
   const positive: [keyof AppConfig, number][] = [
-    ["port", cfg.port], ["leaseMinutes", cfg.leaseMinutes], ["sweepIntervalMs", cfg.sweepIntervalMs],
-    ["rateLimitReservePerMin", cfg.rateLimitReservePerMin], ["seedTicketsPerLocale", cfg.seedTicketsPerLocale],
+    ["port", cfg.port],
+    ["leaseMinutes", cfg.leaseMinutes],
+    ["sweepIntervalMs", cfg.sweepIntervalMs],
+    ["rateLimitReservePerMin", cfg.rateLimitReservePerMin],
+    ["seedTicketsPerLocale", cfg.seedTicketsPerLocale],
     ["seedReviewersPerLocale", cfg.seedReviewersPerLocale],
   ];
   for (const [name, val] of positive) {
-    if (!Number.isFinite(val) || val <= 0) problems.push(`${String(name)} must be a positive number`);
+    if (!Number.isFinite(val) || val <= 0)
+      problems.push(`${String(name)} must be a positive number`);
   }
   if (problems.length) throw new Error("Invalid configuration:\n  - " + problems.join("\n  - "));
   return cfg;

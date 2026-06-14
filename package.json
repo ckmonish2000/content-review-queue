@@ -6,6 +6,20 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "dev:backend": "pnpm --filter @crq/backend start:dev",
-    "dev:frontend": "pnpm --filter @crq/frontend dev"
+    "dev:frontend": "pnpm --filter @crq/frontend dev",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"{apps,packages}/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"{apps,packages}/**/*.{ts,tsx}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "eslint": "^9.13.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "globals": "^15.11.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.4.0",
+    "typescript-eslint": "^8.12.0"
   }
 }

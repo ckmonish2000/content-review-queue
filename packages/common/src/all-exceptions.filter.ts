@@ -12,6 +12,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const message = body?.message ?? exception.message;
       return res.status(status).json(failure(code, message));
     }
-    return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json(failure("INTERNAL", "Unexpected error"));
+    return res
+      .status(HttpStatus.INTERNAL_SERVER_ERROR)
+      .json(failure("INTERNAL", "Unexpected error"));
   }
 }
