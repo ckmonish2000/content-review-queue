@@ -3,13 +3,23 @@ RUN corepack enable
 WORKDIR /repo
 COPY pnpm-workspace.yaml package.json tsconfig.base.json .npmrc ./
 COPY packages/shared/package.json packages/shared/
+COPY packages/common/package.json packages/common/
+COPY packages/db/package.json packages/db/
+COPY packages/redis/package.json packages/redis/
 COPY apps/backend/package.json apps/backend/
 RUN pnpm install --frozen-lockfile=false
 
 FROM base AS build
 COPY packages/shared packages/shared
+COPY packages/common packages/common
+COPY packages/db packages/db
+COPY packages/redis packages/redis
 COPY apps/backend apps/backend
-RUN pnpm --filter @crq/shared build && pnpm --filter @crq/backend build
+RUN pnpm --filter @crq/shared build \
+ && pnpm --filter @crq/common build \
+ && pnpm --filter @crq/db build \
+ && pnpm --filter @crq/redis build \
+ && pnpm --filter @crq/backend build
 
 FROM node:20-slim AS runtime
 RUN corepack enable
